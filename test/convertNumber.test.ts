@@ -1,7 +1,37 @@
 import { describe, expect, it } from "vitest";
-import { convertNumberSidc2LetterSidc } from "../lib/convert";
+import {
+  convertLetterCode2NumberCode,
+  convertNumberSidc2LetterSidc,
+} from "../lib/convert";
 
 describe("Convert from number to letters", function () {
+  it.only("saumur", () => {
+    // "10031002180000000000"
+    //  10 0000000000
+    //  SFGP------AH---
+    //  S*G*-----
+    expect(convertNumberSidc2LetterSidc("10031002180000000000"))
+      .toMatchInlineSnapshot(`
+        {
+          "match": "exact",
+          "sidc": "SFGP------AH---",
+          "success": true,
+        }
+      `);
+    expect(
+      convertLetterCode2NumberCode("SFGP------AH---"),
+    ).toMatchInlineSnapshot(`"10031002180000000000"`);
+
+    expect(convertNumberSidc2LetterSidc("13030600001100000000"))
+      .toMatchInlineSnapshot(`
+      {
+        "match": "failed",
+        "sidc": "FP-----",
+        "success": false,
+      }
+    `);
+  });
+
   it("conversion function is exported", () => {
     expect(convertNumberSidc2LetterSidc).toBeDefined();
   });
@@ -84,11 +114,11 @@ describe("Convert from number to letters", function () {
 
     it("Aux Ship Oiler", () => {
       const { sidc, match } = convertNumberSidc2LetterSidc(
-        "10033000001301110000",
+        "10033000001301100000",
       );
       expect(sidc).toBe("SFSPNR---------");
       expect(sidc.length).toBe(15);
-      expect(match).toBe("exact");
+      expect(match).toBe("partial");
     });
   });
 

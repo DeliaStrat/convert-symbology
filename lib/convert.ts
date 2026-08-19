@@ -21,6 +21,11 @@ import type {
   Number2LetterOptions,
   Number2LetterResult,
 } from "./types";
+import {
+  closestLetterToNumberExtraTable,
+  closestNumberToLetterExtraTable,
+  exactExtraTable,
+} from "./extra";
 
 // search for the symbol in the array using binary search
 function findSymbol(digits: string): string[] | undefined {
@@ -83,6 +88,28 @@ export function convertLetterSidc2NumberSidc(
     hit = findClosestSymbol(normalizedSidc);
     if (hit) {
       match = "closest";
+    }
+  }
+
+  if (match === "failed") {
+    const extraExactMatch = exactExtraTable.find(([letterCode]) => {
+      return letterCode === normalizedSidc;
+    });
+    if (extraExactMatch) {
+      hit = extraExactMatch;
+      match = "exact";
+      success = true;
+    } else {
+      const extraClosestMatch = closestLetterToNumberExtraTable.find(
+        ([letterCode]) => {
+          return letterCode === normalizedSidc;
+        },
+      );
+
+      if (extraClosestMatch) {
+        hit = extraClosestMatch;
+        match = "closest";
+      }
     }
   }
 
@@ -177,6 +204,29 @@ export function convertNumberSidc2LetterSidc(
             match = "partial";
           }
         }
+      }
+    }
+  }
+
+  if (match === "failed") {
+    const extraExactMatch = exactExtraTable.find(
+      ([letterCode, symbolSet, numericCode]) => {
+        return symbolSet === parts.symbolSet && numericCode === nCode;
+      },
+    );
+    if (extraExactMatch) {
+      sic = extraExactMatch[0];
+      match = "exact";
+    } else {
+      const extraClosestMatch = closestNumberToLetterExtraTable.find(
+        ([letterCode, symbolSet, numericCode]) => {
+          return symbolSet === parts.symbolSet && numericCode === nCode;
+        },
+      );
+
+      if (extraClosestMatch) {
+        sic = extraClosestMatch[0];
+        match = "closest";
       }
     }
   }
